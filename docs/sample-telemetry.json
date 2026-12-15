@@ -1,0 +1,12 @@
+{
+  "programId": "EV-TRAY-2026",
+  "loadCase": "FMVSS-301-Rear-Impact",
+  "sensorChannel": "B-Pillar-Accel-X",
+  "samplingRateHz": 10000,
+  "points": [
+    { "timeMs": 0.0, "physicalForceKn": 0.0, "simulatedForceKn": 0.0, "deltaPercent": 0.0 },
+    { "timeMs": 10.0, "physicalForceKn": 42.5, "simulatedForceKn": 41.8, "deltaPercent": -1.65 },
+    { "timeMs": 20.0, "physicalForceKn": 118.4, "simulatedForceKn": 121.0, "deltaPercent": 2.20 },
+    { "timeMs": 30.0, "physicalForceKn": 164.2, "simulatedForceKn": 160.5, "deltaPercent": -2.25 }
+  ]
+}
