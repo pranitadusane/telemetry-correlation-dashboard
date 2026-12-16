@@ -13,7 +13,7 @@ flowchart LR
 ## Quick Start (Docker Compose)
 1. Clone the repository and open the project root:
    ```bash
-   git clone [https://github.com/pranitadusane/telemetry-correlation-dashboard.git](https://github.com/pranitadusane/telemetry-correlation-dashboard.git)
+  git clone https://github.com/pranitadusane/telemetry-correlation-dashboard.git
    cd telemetry-correlation-dashboard
    ```
 2. Start both the Java Spring Boot backend and React frontend:
