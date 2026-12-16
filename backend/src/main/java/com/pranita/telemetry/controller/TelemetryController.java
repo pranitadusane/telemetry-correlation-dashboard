@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/telemetry")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 public class TelemetryController {
 
     private final TelemetryService telemetryService;
@@ -17,8 +17,14 @@ public class TelemetryController {
         this.telemetryService = telemetryService;
     }
 
+    @GetMapping
+    public List<TelemetryPoint> getTelemetryByQuery(
+            @RequestParam(name = "programId", defaultValue = "EV-TRAY-2026") String programId) {
+        return telemetryService.getCorrelatedRun(programId);
+    }
+
     @GetMapping("/{programId}")
-    public List<TelemetryPoint> getTelemetry(@PathVariable String programId) {
+    public List<TelemetryPoint> getTelemetryByPath(@PathVariable String programId) {
         return telemetryService.getCorrelatedRun(programId);
     }
 }

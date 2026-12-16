@@ -1,12 +1,28 @@
 {
-  "programId": "EV-TRAY-2026",
-  "loadCase": "FMVSS-301-Rear-Impact",
-  "sensorChannel": "B-Pillar-Accel-X",
-  "samplingRateHz": 10000,
-  "points": [
-    { "timeMs": 0.0, "physicalForceKn": 0.0, "simulatedForceKn": 0.0, "deltaPercent": 0.0 },
-    { "timeMs": 10.0, "physicalForceKn": 42.5, "simulatedForceKn": 41.8, "deltaPercent": -1.65 },
-    { "timeMs": 20.0, "physicalForceKn": 118.4, "simulatedForceKn": 121.0, "deltaPercent": 2.20 },
-    { "timeMs": 30.0, "physicalForceKn": 164.2, "simulatedForceKn": 160.5, "deltaPercent": -2.25 }
-  ]
+  "programs": {
+    "EV-TRAY-2026": {
+      "programId": "EV-TRAY-2026",
+      "loadCase": "FMVSS-301-Rear-Impact",
+      "sensorChannel": "B-Pillar-Accel-X",
+      "samplingRateHz": 10000,
+      "points": [
+        { "timeMs": 0, "physicalForceKn": 0.0, "simulatedForceKn": 0.0, "variancePercent": 0.0 },
+        { "timeMs": 10, "physicalForceKn": 42.5, "simulatedForceKn": 41.8, "variancePercent": 1.67 },
+        { "timeMs": 20, "physicalForceKn": 118.4, "simulatedForceKn": 121.0, "variancePercent": 2.15 },
+        { "timeMs": 30, "physicalForceKn": 164.2, "simulatedForceKn": 160.5, "variancePercent": 2.31 }
+      ]
+    },
+    "FRONT-RAIL-A1": {
+      "programId": "FRONT-RAIL-A1",
+      "loadCase": "USNCAP-Full-Width-Frontal",
+      "sensorChannel": "Front-Rail-Load-Cell",
+      "samplingRateHz": 10000,
+      "points": [
+        { "timeMs": 0, "physicalForceKn": 0.0, "simulatedForceKn": 0.0, "variancePercent": 0.0 },
+        { "timeMs": 10, "physicalForceKn": 88.0, "simulatedForceKn": 85.4, "variancePercent": 3.04 },
+        { "timeMs": 20, "physicalForceKn": 210.6, "simulatedForceKn": 204.0, "variancePercent": 3.24 },
+        { "timeMs": 30, "physicalForceKn": 245.1, "simulatedForceKn": 250.0, "variancePercent": 1.96 }
+      ]
+    }
+  }
 }

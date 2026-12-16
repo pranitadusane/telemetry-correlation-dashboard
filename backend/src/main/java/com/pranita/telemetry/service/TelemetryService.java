@@ -1,33 +1,87 @@
 package com.pranita.telemetry.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pranita.telemetry.model.TelemetryPoint;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
-import java.util.stream.IntStream;
 
 @Service
 public class TelemetryService {
 
+    private static final String DEFAULT_PROGRAM_ID = "EV-TRAY-2026";
+    private static final List<Path> CANDIDATE_PATHS = List.of(
+            Path.of("docs/sample-telemetry.json"),
+            Path.of("../docs/sample-telemetry.json")
+    );
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     @Cacheable(value = "correlationRun", key = "#programId")
     public List<TelemetryPoint> getCorrelatedRun(String programId) {
+        String normalizedId = (programId == null || programId.isBlank())
+                ? DEFAULT_PROGRAM_ID
+                : programId.trim().toUpperCase(Locale.ROOT);
+
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            var future = executor.submit(() ->
-                IntStream.rangeClosed(0, 10)
-                    .mapToObj(step -> {
-                        int timeMs = step * 10;
-                        double simulated = Math.round((12.5 * Math.sin(step * 0.3) + 25.0) * 100.0) / 100.0;
-                        double physical = Math.round((simulated * (0.96 + (step % 3) * 0.02)) * 100.0) / 100.0;
-                        double variance = Math.round((Math.abs(physical - simulated) / simulated) * 10000.0) / 100.0;
-                        return new TelemetryPoint(timeMs, physical, simulated, variance);
-                    })
-                    .toList()
-            );
+            var future = executor.submit(() -> loadPointsForProgram(normalizedId));
             return future.get();
         } catch (Exception e) {
             throw new RuntimeException("Failed to correlate telemetry for program: " + programId, e);
         }
+    }
+
+    private List<TelemetryPoint> loadPointsForProgram(String programId) throws IOException {
+        Path datasetPath = resolveDatasetPath();
+        JsonNode root = objectMapper.readTree(Files.newInputStream(datasetPath));
+        JsonNode programsNode = root.path("programs");
+
+        JsonNode selectedProgram = programsNode.path(programId);
+        if (selectedProgram.isMissingNode() || selectedProgram.isNull()) {
+            selectedProgram = programsNode.path(DEFAULT_PROGRAM_ID);
+        }
+
+        JsonNode pointsNode = selectedProgram.path("points");
+        List<TelemetryPoint> results = new ArrayList<>();
+
+        if (pointsNode.isArray()) {
+            for (JsonNode node : pointsNode) {
+                int timeMs = (int) Math.round(node.path("timeMs").asDouble(0.0));
+                double physical = roundTwoDecimals(node.path("physicalForceKn").asDouble(0.0));
+                double simulated = roundTwoDecimals(node.path("simulatedForceKn").asDouble(0.0));
+                double variance = calculateVariancePercent(physical, simulated);
+                results.add(new TelemetryPoint(timeMs, physical, simulated, variance));
+            }
+        }
+        return results;
+    }
+
+    private Path resolveDatasetPath() throws IOException {
+        for (Path path : CANDIDATE_PATHS) {
+            if (Files.exists(path)) {
+                return path;
+            }
+        }
+        throw new IOException("Could not locate docs/sample-telemetry.json from working directory: " + Path.of("").toAbsolutePath());
+    }
+
+    private double calculateVariancePercent(double physical, double simulated) {
+        if (Math.abs(simulated) < 1e-9) {
+            return 0.0;
+        }
+        double rawPercent = (Math.abs(physical - simulated) / Math.abs(simulated)) * 100.0;
+        return roundTwoDecimals(rawPercent);
+    }
+
+    private double roundTwoDecimals(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 }
