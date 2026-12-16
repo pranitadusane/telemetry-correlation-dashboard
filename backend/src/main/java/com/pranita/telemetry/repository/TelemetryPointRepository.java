@@ -1,4 +1,4 @@
-﻿package com.pranita.telemetry.repository;
+package com.pranita.telemetry.repository;
 
 import com.pranita.telemetry.model.TelemetryPointEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
