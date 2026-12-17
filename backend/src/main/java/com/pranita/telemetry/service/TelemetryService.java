@@ -3,6 +3,9 @@ package com.pranita.telemetry.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pranita.telemetry.model.TelemetryPoint;
+import com.pranita.telemetry.model.TelemetryPointEntity;
+import com.pranita.telemetry.repository.TelemetryPointRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +27,16 @@ public class TelemetryService {
     );
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final TelemetryPointRepository repository;
+
+    @Autowired(required = false)
+    public TelemetryService(TelemetryPointRepository repository) {
+        this.repository = repository;
+    }
+
+    public TelemetryService() {
+        this.repository = null;
+    }
 
     @Cacheable(value = "correlationRun", key = "#programId")
     public List<TelemetryPoint> getCorrelatedRun(String programId) {
@@ -40,6 +53,17 @@ public class TelemetryService {
     }
 
     private List<TelemetryPoint> loadPointsForProgram(String programId) throws IOException {
+        if (repository != null) {
+            try {
+                List<TelemetryPointEntity> dbRows = repository.findByProgramIdOrderByTimeMsAsc(programId);
+                if (!dbRows.isEmpty()) {
+                    return dbRows.stream().map(TelemetryPointEntity::toDomain).toList();
+                }
+            } catch (Exception ignored) {
+                // Fall back to sample dataset when DB is not reachable
+            }
+        }
+
         Path datasetPath = resolveDatasetPath();
         JsonNode root = objectMapper.readTree(Files.newInputStream(datasetPath));
         JsonNode programsNode = root.path("programs");
