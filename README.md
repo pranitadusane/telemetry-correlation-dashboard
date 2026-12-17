@@ -1,33 +1,33 @@
 # Telemetry Correlation Dashboard
 
-Full-stack engineering telemetry dashboard that aligns physical crash/structural test sensor measurements against virtual CAE simulation curves to quantify correlation accuracy across vehicle programs (`EV-TRAY-2026`, `FRONT-RAIL-A1`).
+Full-stack telemetry correlation and visualization application for comparing physical crash-test sensor curves (`EV-TRAY-2026`, `FRONT-RAIL-A1`) against CAE simulation models. Built with **Java 21**, **Spring Boot**, **Spring Data JPA**, **PostgreSQL**, **Redis**, **React**, **TypeScript**, and **Docker**.
 
-## Architecture Overview
-```mermaid
-flowchart LR
-    UI["React 18 + TypeScript UI\n(:3000)"] -->|REST API| API["Spring Boot Backend\n(:8080)"]
-    API -->|Compute Correlation & Delta| SVC["TelemetryService\n(/api/telemetry)"]
-    DATA["Sample Sensor Dataset\n(docs/sample-telemetry.json)"] -.->|Schema Reference| SVC
-```
+## Architecture & Stack
 
-## Quick Start (Docker Compose)
-1. Clone the repository and open the project root:
-   ```bash
-  git clone https://github.com/pranitadusane/telemetry-correlation-dashboard.git
-   cd telemetry-correlation-dashboard
-   ```
-2. Start both the Java Spring Boot backend and React frontend:
-   ```bash
-   docker-compose up --build
-   ```
-3. Open `http://localhost:3000` in your browser and select a test program (`EV-TRAY-2026` or `FRONT-RAIL-A1`).
+- **Backend:** Java 21, Spring Boot (`spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `spring-boot-starter-data-redis`), JUnit 5 & Mockito unit tests (`TelemetryServiceTest`)
+- **Database & Cache:** PostgreSQL 16 (with persistent volume and healthcheck) and Redis 7
+- **Frontend:** React, TypeScript SVG force comparison chart, correlation metrics summary, and data table
+- **Containerization:** Multi-stage `backend/Dockerfile` built from repository root, `frontend/Dockerfile`, and `docker-compose.yml`
 
-## API Endpoints & Sample Data
-- `GET /api/health` — Returns backend service status.
-- `GET /api/telemetry?programId=EV-TRAY-2026` — Returns time-aligned physical vs. simulated force points and correlation metrics (see `docs/sample-telemetry.json` for payload schema).
+## API Endpoints
+
+- `GET /api/health` - Returns backend service status.
+- `GET /api/telemetry?programId=EV-TRAY-2026` - Returns time-aligned physical vs. simulated force points and correlation metrics (queries PostgreSQL first with fallback to `docs/sample-telemetry.json`).
 
 ## Configuration & Environment Variables
+
 | Variable | Purpose | Default |
 | :--- | :--- | :--- |
 | `SERVER_PORT` | Spring Boot API port | `8080` |
+| `SPRING_DATASOURCE_URL` | JDBC URL for PostgreSQL | `jdbc:postgresql://localhost:5432/telemetry` |
+| `SPRING_DATASOURCE_USERNAME` | PostgreSQL database username | `telemetry_user` |
+| `SPRING_DATASOURCE_PASSWORD` | PostgreSQL database password | `telemetry_pass` |
+| `SPRING_DATA_REDIS_HOST` | Redis host for caching | `localhost` |
 | `VITE_API_BASE_URL` | Backend URL consumed by the React UI | `http://localhost:8080` |
+
+## Running Tests & Containers
+
+1. Run backend unit tests:
+   ```bash
+   cd backend
+   mvn -B test
